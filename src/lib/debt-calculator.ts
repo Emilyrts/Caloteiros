@@ -7,7 +7,8 @@ import { Expense, Member, Debt } from './types';
 export function calculateDebts(
   members: Member[],
   expenses: Expense[],
-  budget?: number
+  budget?: number,
+  settledDebts: Array<Pick<Debt, 'debtorId' | 'creditorId' | 'amount'>> = []
 ): Debt[] {
   if (members.length === 0 || expenses.length === 0) return [];
 
@@ -32,6 +33,16 @@ export function calculateDebts(
   members.forEach((m) => {
     const current = balances.get(m.id) ?? 0;
     balances.set(m.id, current - perPerson);
+  });
+
+  // Apply already-settled transfers as payments between users.
+  // This keeps payment history and prevents settled debts from being recomputed as still owed.
+  settledDebts.forEach((debt) => {
+    const debtorCurrent = balances.get(debt.debtorId) ?? 0;
+    balances.set(debt.debtorId, debtorCurrent + debt.amount);
+
+    const creditorCurrent = balances.get(debt.creditorId) ?? 0;
+    balances.set(debt.creditorId, creditorCurrent - debt.amount);
   });
 
   // Separate into creditors (positive) and debtors (negative)

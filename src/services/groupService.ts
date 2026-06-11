@@ -70,12 +70,21 @@ export const groupService = {
       } as Expense;
     });
 
+    const oldDebts: Debt[] = oldDebtsSnap.docs.map(d => ({ id: d.id, ...d.data() } as Debt));
+    const settledDebts = oldDebts.filter((debt) => debt.status === 'settled');
+
     const groupSnap = await getDoc(doc(db, 'groups', groupId));
     const groupBudget = groupSnap.exists() ? (groupSnap.data().budget as number | undefined) : undefined;
-    const newDebts = calculateDebts(members, expenses, groupBudget);
+    const newDebts = calculateDebts(members, expenses, groupBudget, settledDebts);
 
     const batch = writeBatch(db);
-    oldDebtsSnap.forEach(debtDoc => batch.delete(debtDoc.ref));
+    oldDebtsSnap.forEach(debtDoc => {
+      const data = debtDoc.data() as Debt;
+      if (data.status === 'pending') {
+        batch.delete(debtDoc.ref);
+      }
+    });
+
     newDebts.forEach(debt => {
       const { id, ...rest } = debt;
       batch.set(doc(debtsCol), rest);

@@ -47,11 +47,6 @@ export default function CreateGroupForm({ onSubmit, onCancel }: Props) {
         <Input id="location" placeholder="Ex: Bar do Zé" value={location} onChange={(e) => setLocation(e.target.value)} maxLength={100} />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="budget">Orçamento (opcional)</Label>
-        <Input id="budget" type="number" placeholder="Ex: 500" value={budget} onChange={(e) => setBudget(Number(e.target.value))} min={0} />
-      </div>
-
       <div className="space-y-3">
         <Label>Adicionar membros (nome de usuário)</Label>
         <p className="text-xs text-muted-foreground">Digite o nome dos usuários cadastrados (ex: Vini, João, Ca). Você já será incluído automaticamente.</p>

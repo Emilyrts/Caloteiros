@@ -34,6 +34,9 @@ export default function GroupDetail({ group, onAddExpense, onSettleDebt, onDelet
     }
   };
 
+  const pendingDebts = group.debts.filter((d) => d.status === 'pending');
+  const historyDebts = group.debts.filter((d) => d.status !== 'pending');
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -136,13 +139,13 @@ export default function GroupDetail({ group, onAddExpense, onSettleDebt, onDelet
       </div>
 
       {/* Debts */}
-      {group.debts.length > 0 && (
+      {pendingDebts.length > 0 ? (
         <div>
           <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
             <ArrowRight className="w-5 h-5 text-danger" /> Quem deve a quem
           </h3>
           <div className="space-y-2">
-            {group.debts.map((d) => (
+            {pendingDebts.map((d) => (
               <div key={d.id} className="glass-card p-4 flex items-center justify-between">
                 <div className="flex items-center gap-2 flex-1">
                   <span className="font-medium money-negative">{getMemberName(d.debtorId)}</span>
@@ -151,31 +154,42 @@ export default function GroupDetail({ group, onAddExpense, onSettleDebt, onDelet
                   <span className="font-mono font-bold ml-auto mr-4">{formatCurrency(d.amount)}</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  {d.status === 'pending' ? (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleSettle(d.id, true)}
-                        className="gap-1 text-success border-success/30 hover:bg-success/10"
-                      >
-                        <CheckCircle className="w-3.5 h-3.5" /> Quitar
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleSettle(d.id, false)}
-                        className="gap-1 text-destructive border-destructive/30 hover:bg-destructive/10"
-                      >
-                        <XCircle className="w-3.5 h-3.5" /> Recusar
-                      </Button>
-                    </>
-                  ) : (
-                    <Badge variant={d.status === 'settled' ? 'default' : 'destructive'}>
-                      {d.status === 'settled' ? '✅ Quitada' : '❌ Recusada'}
-                    </Badge>
-                  )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleSettle(d.id, true)}
+                    className="gap-1 text-success border-success/30 hover:bg-success/10"
+                  >
+                    <CheckCircle className="w-3.5 h-3.5" /> Quitar
+                  </Button>
                 </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="glass-card p-4 text-center text-muted-foreground">
+          Nenhuma dívida pendente.
+        </div>
+      )}
+
+      {historyDebts.length > 0 && (
+        <div>
+          <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+            <ArrowRight className="w-5 h-5 text-primary" /> Histórico de pagamentos
+          </h3>
+          <div className="space-y-2">
+            {historyDebts.map((d) => (
+              <div key={d.id} className="glass-card p-4 flex items-center justify-between">
+                <div className="flex items-center gap-2 flex-1">
+                  <span className="font-medium money-negative">{getMemberName(d.debtorId)}</span>
+                  <ArrowRight className="w-4 h-4 text-muted-foreground" />
+                  <span className="font-medium money-positive">{getMemberName(d.creditorId)}</span>
+                  <span className="font-mono font-bold ml-auto mr-4">{formatCurrency(d.amount)}</span>
+                </div>
+                <Badge variant={d.status === 'settled' ? 'default' : 'destructive'}>
+                  {d.status === 'settled' ? '✅ Pago' : '❌ Recusado'}
+                </Badge>
               </div>
             ))}
           </div>
