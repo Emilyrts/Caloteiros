@@ -77,10 +77,10 @@ export default function EditGroupForm({ group, onUpdate, onRemoveMember, onCance
         <Input id="location" value={location} onChange={(e) => setLocation(e.target.value)} maxLength={100} />
       </div>
 
-      <div className="space-y-2">
+      {/* <div className="space-y-2">
         <Label htmlFor="budget">Orçamento</Label>
         <Input id="budget" type="number" value={budget} onChange={(e) => setBudget(Number(e.target.value))} min={0} />
-      </div>
+      </div> */}
 
       <div className="space-y-3">
         <Label>Membros atuais</Label>
